@@ -1,8 +1,19 @@
-# Habit Tracker with Streaks
+# HabitFlow — Habit Tracker with Streaks
 
 Track daily habits and see your current and longest streaks — computed
 strictly from **your own local calendar days**, never from elapsed hours or
 the server's timezone.
+
+## Demo / Walkthrough
+
+> A 5–10 minute walkthrough of the implementation, key technical
+> decisions, edge cases, and local-day/streak logic will be provided
+> with the submission.
+
+## Screenshots
+
+> Screenshots of the completed application are included in the
+> submission walkthrough.
 
 ## Features
 
@@ -76,7 +87,7 @@ Auth is a signed JWT stored in an httpOnly, `SameSite=Lax` cookie (not
 `localStorage`, to keep it inaccessible to XSS). Passwords are hashed with
 bcrypt (cost factor 12) and never stored or logged in plaintext.
 
-## How Local Days Are Modeled
+## Local-Day & Streak Model
 
 This is the core design decision of the app, so it's isolated in one file:
 [`backend/src/lib/localDay.ts`](backend/src/lib/localDay.ts).
@@ -143,13 +154,13 @@ the correct calendar day across a DST transition automatically — the
 | Invalid/malformed dates | Zod schema + `isValidLocalDayString` |
 | Invalid IANA timezone at signup/update | `assertValidTimezone` (backed by `Intl`/Luxon) |
 
-## Installation
+## Installation & Setup
 
 Requires Node.js 20+.
 
 ```bash
-git clone <this-repo>
-cd "Write Habit Tracker"
+git clone https://github.com/sadath-shah/Habit-Tracker.git
+cd Habit-Tracker
 ```
 
 ### Backend
@@ -180,19 +191,6 @@ npm run dev                   # http://localhost:5173
 The Vite dev server proxies `/api/*` to `http://localhost:4000`, so no
 frontend env vars are required for local development.
 
-### Running tests
-
-```bash
-cd backend
-npm test
-```
-
-29 tests: pure unit tests for the local-day/streak math (the assignment's
-worked example, DST-safe conversions, backfill-joins-two-streaks, etc.) plus
-integration tests through the real Express app + SQLite (duplicate
-rejection, concurrent duplicate check-ins, cross-user authorization, future/
-before-creation date rejection).
-
 ## Environment Variables
 
 **backend/.env** (see `backend/.env.example`):
@@ -208,6 +206,19 @@ before-creation date rejection).
 The frontend needs no env vars for local dev (it proxies through Vite); in
 Docker Compose it talks to the backend through the nginx reverse proxy on
 the same origin.
+
+## Running Tests
+
+```bash
+cd backend
+npm test
+```
+
+29 tests: pure unit tests for the local-day/streak math (the assignment's
+worked example, DST-safe conversions, backfill-joins-two-streaks, etc.) plus
+integration tests through the real Express app + SQLite (duplicate
+rejection, concurrent duplicate check-ins, cross-user authorization, future/
+before-creation date rejection).
 
 ## API Overview
 
@@ -234,7 +245,7 @@ Errors are always `{ "error": "human readable message" }` with an
 appropriate status code (400 validation, 401 unauthenticated, 404
 not-found-or-not-yours, 409 duplicate check-in).
 
-## Database Setup & Migrations
+## Database
 
 Default (SQLite): `npx prisma migrate dev` inside `backend/` creates
 `dev.db` and applies `prisma/migrations/`.
