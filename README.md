@@ -4,6 +4,12 @@ Track daily habits and see your current and longest streaks — computed
 strictly from **your own local calendar days**, never from elapsed hours or
 the server's timezone.
 
+## Submission Walkthrough
+
+> A 5–10 minute walkthrough accompanies this submission and covers
+> the implementation, key technical decisions, edge cases, and the
+> local-day/streak calculation model.
+
 ## Demo / Walkthrough
 
 > A 5–10 minute walkthrough of the implementation, key technical
