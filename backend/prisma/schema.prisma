@@ -1,0 +1,58 @@
+// Prisma schema for the Habit Tracker.
+//
+// Default datasource is SQLite so the project runs with zero external
+// dependencies. To run against PostgreSQL instead (recommended for
+// production / the Docker Compose setup), change `provider` below to
+// "postgresql" and point DATABASE_URL at a Postgres connection string —
+// no other schema changes are required. See README.md for details.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  timezone     String // IANA timezone, e.g. "Asia/Kolkata"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  habits Habit[]
+
+  @@map("users")
+}
+
+model Habit {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  checkIns CheckIn[]
+
+  @@index([ownerId])
+  @@map("habits")
+}
+
+model CheckIn {
+  id        String   @id @default(uuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  utcAt     DateTime // the instant the check-in was recorded, in UTC
+  localDay  String // the local calendar day it counts for, "YYYY-MM-DD"
+  createdAt DateTime @default(now())
+
+  // Database-level enforcement of "one check-in per habit per local day".
+  @@unique([habitId, localDay])
+  @@index([habitId])
+  @@map("check_ins")
+}
